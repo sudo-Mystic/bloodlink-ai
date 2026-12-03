@@ -20,10 +20,10 @@ Run the notebooks in order (Restart Kernel and Run All):
 | Notebook | Purpose |
 | --- | --- |
 | [01 — Synthetic data](01_synthetic_data.ipynb) | Generate fictional donor/request pairs with reproducible, disjoint donor and request cohorts. |
-| [02 — Response models](02_response_models.ipynb) | Train logistic regression and random forest; compare with a constant baseline; select on validation log loss; evaluate held-out data. |
+| [02 — Response models](02_response_models.ipynb) | Train logistic regression, random forest and histogram gradient boosting; compare with a constant baseline; select on validation log loss; evaluate held-out data. |
 | [03 — Candidate ranking](03_candidate_ranking.ipynb) | Compare learned ranking with nearest-first and availability-first ordering; test opt-in, exact-label fixture filtering and empty states. |
 
-Notebook 01 writes CSV data to `notebooks/generated/`. Notebook 02 writes both fitted models, selected model and metadata. Notebook 03 writes ranking metrics and an example list. Generated artifacts are ignored by Git. The notebooks are committed without execution outputs; run them to obtain metrics. Load only joblib artifacts produced locally in your own trusted environment.
+Notebook 01 writes CSV data to `notebooks/generated/`. Notebook 02 writes all three fitted models, selected model and metadata. Notebook 03 writes ranking metrics and an example list. Generated artifacts are ignored by Git. The notebooks are committed without execution outputs; run them to obtain metrics. Load only joblib artifacts produced locally in your own trusted environment.
 
 ## Scope
 
