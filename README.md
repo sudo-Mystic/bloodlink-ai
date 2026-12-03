@@ -2,7 +2,7 @@
 
 An interactive prototype for coordinating blood requests, paired with a machine-learning experiment on fictional donor responses. The requester, donor and admin flows run in a browser using sample data.
 
-[Viva walkthrough](docs/VIVA.md) · [Model notebooks](notebooks/) · [Architecture and evaluation](docs/ARCHITECTURE.md)
+[Open the live showcase](https://sudo-mystic.github.io/bloodlink-ai/) · [Viva walkthrough](docs/VIVA.md) · [Model notebooks](notebooks/) · [Architecture and evaluation](docs/ARCHITECTURE.md)
 
 ![BloodLink AI showcase with a sample request, ranking steps and demo scenarios](docs/showcase.webp)
 
@@ -26,8 +26,6 @@ Use **Donor profile** to accept or decline a sample request, or **Admin** to mar
 | [`docs/VIVA.md`](docs/VIVA.md) | Spoken intro, click-by-click demo and likely examiner questions |
 
 ## Run the showcase locally
-
-The [current GitHub Pages site](https://sudo-mystic.github.io/bloodlink-ai/) serves the main branch. Download or check out the redesign branch to run the version shown above.
 
 Open `index.html` from a checkout, or run this from the repository root and open [localhost:8000](http://localhost:8000/).
 
