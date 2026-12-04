@@ -11,7 +11,7 @@ An interactive prototype for coordinating blood requests, paired with a machine-
 1. The site opens to a prefilled B+ request. Select **Find donors** to open the shortlist.
 2. Switch **Sort by** from **Predicted reply** to **Nearest first** to compare the two orders.
 3. Select a donor, choose a response and click **Save response**. The shortlist shows the saved status when you return.
-4. From the shortlist, open **See the model** to change the inputs and inspect the evaluation results.
+4. Open **Technical details** to play through the request pipeline, change model inputs, compare ranking metrics and inspect how the browser uses the exported model.
 
 Use **Donor profile** to accept or decline a sample request, or **Admin** to mark a sample report reviewed. The interface uses fictional records and session-only actions. Clinical compatibility and donor eligibility require a hospital blood bank.
 

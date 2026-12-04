@@ -1,0 +1,100 @@
+/* Technical details */
+.technical-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .3rem;
+  padding: .3rem;
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.technical-tabs button, .workflow-stages button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: .45rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: .88rem;
+  font-weight: 700;
+}
+.technical-tabs [aria-selected=true] {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--line);
+}
+.technical-tabs button:hover, .workflow-stages button:hover { color: var(--accent-dark); }
+.technical-purpose {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: .75rem 2rem;
+  padding: clamp(1.15rem, 3vw, 1.85rem);
+  border-radius: 16px;
+  margin-bottom: 1rem;
+  background: #471d2e;
+  color: #faf0f4;
+}
+.technical-purpose > div + div { border-left: 1px solid #94677a; padding-left: 1.35rem; }
+.technical-purpose p { margin: .5rem 0 0; color: #f1dce4; max-width: 58ch; }
+.technical-purpose h2, .technical-heading h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.55rem); letter-spacing: -.025em; }
+.technical-purpose h3 { margin: .15rem 0 0; font-size: 1.05rem; }
+.technical-heading { margin-bottom: 1rem; }
+.technical-heading p { margin: .4rem 0 0; color: var(--muted); }
+.technical-card {
+  min-width: 0;
+  padding: clamp(1rem, 2.65vw, 1.7rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.workflow-inputs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .75rem; align-items: end; }
+.workflow-inputs .field { min-width: 0; margin: 0; }
+.workflow-inputs .select { width: 100%; min-width: 0; }
+.workflow-area { display: grid; gap: .4rem; align-self: stretch; align-content: start; }
+.workflow-area span { font-size: .75rem; font-weight: 700; }
+.workflow-area strong { display: grid; align-items: center; min-height: 44px; color: var(--muted); font-size: .9rem; font-weight: 500; }
+.workflow-stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin: 1rem 0 .75rem; }
+.workflow-stages button { border-color: var(--line); }
+.workflow-stages button[aria-pressed=true] { color: var(--accent-dark); background: var(--accent-soft); border-color: var(--accent); }
+.workflow-output { padding: 1rem; background: var(--surface-2); border-radius: 11px; }
+.workflow-output h3, .ranking-comparison h3, .technical-architecture h3 { margin: 0; font-size: 1.07rem; }
+.workflow-output p { margin: .4rem 0 0; color: var(--muted); }
+#pipelineSummary { margin-top: .65rem; color: var(--text); font-weight: 700; }
+.workflow-control { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .7rem; }
+.workflow-control label { font-size: .87rem; font-weight: 700; }
+.workflow-control .select { width: auto; min-width: 0; max-width: 100%; }
+.workflow-donors { margin: .7rem 0 0; padding-left: 1.5rem; }
+.workflow-donors li { padding: .48rem .15rem; border-top: 1px solid var(--line); }
+.workflow-donors span { margin-left: .55rem; color: var(--muted); font-size: .84rem; }
+.technical-disclosure { margin-top: .9rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.technical-disclosure summary { padding-block: .32rem; font-weight: 700; cursor: pointer; }
+.technical-disclosure p { margin: .5rem 0 .25rem; color: var(--muted); }
+.model-formula { overflow-wrap: anywhere; }
+.technical-panel .evaluation { margin-top: 0; }
+.ranking-comparison { padding: .9rem 0 1rem; border-top: 1px solid var(--line); }
+.ranking-comparison p { color: var(--muted); font-size: .9rem; }
+.ranking-bars { display: grid; grid-template-columns: minmax(90px, 135px) minmax(0,1fr); align-items: center; gap: .65rem 1rem; margin: 1rem 0; }
+.ranking-bars dt { font-size: .86rem; }
+.ranking-bars dd { display: grid; grid-template-columns: minmax(0,1fr) 3rem; align-items: center; gap: .55rem; margin: 0; font-variant-numeric: tabular-nums; }
+.ranking-track { display: block; height: .65rem; background: var(--surface-3); border-radius: 4px; overflow: hidden; }
+.ranking-track span { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.ranking-bars dd:first-of-type span span { background: var(--accent-dark); }
+.ranking-comparison .technical-footnote { font-size: .78rem; margin-bottom: 0; }
+.technical-architecture { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; }
+.technical-architecture ol { margin: .8rem 0; padding-left: 1.25rem; color: var(--muted); }
+.technical-architecture li + li { margin-top: .55rem; }
+.technical-architecture a { color: var(--accent-dark); font-weight: 700; }
+.cohort-counts { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .35rem 1rem; max-width: 22rem; margin: .85rem 0 .2rem; }
+.cohort-counts dd { margin: 0; font-weight: 700; }
+@media (max-width: 720px) { .bottom-nav { grid-template-columns: repeat(5,minmax(0,1fr)); } }
+@media (max-width: 640px) {
+  .technical-purpose, .technical-architecture { grid-template-columns: 1fr; }
+  .technical-purpose > div + div { padding: .7rem 0 0; border-left: 0; border-top: 1px solid #94677a; }
+  .workflow-inputs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .workflow-area { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; }
+  .workflow-area strong { min-height: auto; }
+  .technical-tabs button, .workflow-stages button { font-size: .77rem; padding-inline: .2rem; }
+  .ranking-bars { gap: .6rem; }
+  .workflow-donors span { display: block; margin: 0; }
+}
