@@ -1,15 +1,20 @@
 (function(){
   'use strict';
-  var titles={welcome:'Choose a demo role',home:'Overview',create:'New request',results:'Sample donors',profile:'Donor profile',admin:'Admin overview',lab:'Model lab'};
+  var titles={welcome:'Choose a role',home:'Request history',create:'New request',results:'Donor shortlist',response:'Record a response',profile:'Donor profile',admin:'Admin overview',lab:'Model lab'};
   var $=function(id){return document.getElementById(id)};
   var all=function(sel){return Array.from(document.querySelectorAll(sel))};
   var date=new Date();
   var localDate=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
   $('date').value=localDate;
-  var draft={group:'B+',component:'Whole blood',area:'Vijay Nagar, Indore',hospital:'Bombay Hospital, Indore',date:localDate,units:'2 units'};
+  var requestForm=$('requestForm');
+  var responseForm=$('responseForm');
+  var defaultDate=$('date').value;
+  var draft=null;
+  var selectedDonor=null;
+  var responses=new Map();
+  var steps=all('[data-step]');
   var selectedFilter='all';
   var model=window.BLOODLINK_MODEL;
-  var defaultDraft={...draft};
   var featureLabels={
     distance_km:'Distance', available_now:'Availability',
     prior_response_rate:'Past reply rate', days_since_active:'Recency'
@@ -36,7 +41,9 @@
     };
     var score=model?predict(contributions(features)):0;
     if(model)card.querySelector('.donor-score').textContent=percent(score);
-    return {card:card,group:parts[0],distance:features.distance_km,available:features.available_now===1,score:score};
+    var name=card.querySelector('.donor-meta strong').textContent;
+    card.querySelector('.response-btn').setAttribute('aria-label','Select '+name);
+    return {card:card,name:name,group:parts[0],distance:features.distance_km,available:features.available_now===1,score:score};
   });
   if(!model){
     $('rankOrder').value='nearest';
@@ -125,23 +132,106 @@
       var show=matches&&(selectedFilter==='all'||selectedFilter==='available'&&s.available||selectedFilter==='nearby'&&s.distance<=5);
       s.card.hidden=!show;if(show)visible++;
     });
-    $('resultsTitle').textContent=visible+' sample donor '+(visible===1?'record':'records');
-    $('resultsContext').textContent=draft.group+' · '+draft.component+' · '+draft.area+' · Required '+draft.date+' | Fictional distances';
+    $('resultsTitle').textContent=visible+' '+(visible===1?'match':'matches');
+    $('resultsContext').textContent=draft.hospital+' · '+draft.group+' · '+draft.component+' · '+draft.units;
     empty.hidden=visible!==0;
-    empty.textContent=!supported?'This demo only has whole-blood sample records for Vijay Nagar, Indore. No results have been generated for this request.':!matched?'No sample records with this exact blood group. A hospital blood bank must determine actual compatibility.':'No sample donors match this filter. Try All sample matches.';
+    if(!supported){
+      empty.textContent='Records are available for whole-blood requests in Vijay Nagar, Indore. Edit the request to change the component or area.';
+    }else if(!matched){
+      empty.textContent='No fictional donor records share this blood group. You can edit the request to review another group.';
+    }else{
+      empty.textContent='No donors match this filter. Select All matches to see the full shortlist.';
+    }
     all('[data-filter]').forEach(function(b){var on=b.dataset.filter===selectedFilter;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+    samples.forEach(function(donor){
+      var response=responses.get(donor);
+      var button=donor.card.querySelector('.response-btn');
+      button.textContent=response||'Select donor';
+      button.setAttribute('aria-label',response?'View response from '+donor.name+': '+response:'Select '+donor.name);
+      button.classList.toggle('has-response',Boolean(response));
+    });
   }
+
+  function updateHistory(){
+    var line=document.createElement('div');
+    line.className='request-line';
+    var group=document.createElement('div');
+    group.className='group-badge';
+    group.textContent=draft.group;
+    var details=document.createElement('div'),name=document.createElement('strong'),meta=document.createElement('small');
+    name.textContent=draft.hospital;
+    meta.textContent=draft.units+' · '+draft.component+' · '+draft.date;
+    details.append(name,meta);
+    var state=document.createElement('span');
+    state.className='status';
+    state.textContent=responses.size?responses.size+' '+(responses.size===1?'response':'responses')+' logged':'Shortlisted';
+    line.append(group,details,state);
+    $('draftHistory').replaceChildren(line);
+    $('draftHistory').hidden=false;
+    $('historyEmpty').hidden=true;
+  }
+
+  function showResponseReceipt(response){
+    responseForm.hidden=Boolean(response);
+    $('responseReceipt').hidden=!response;
+    $('receiptStatus').textContent=response?selectedDonor.name+' · '+response:'';
+  }
+
+  function renderResponse(){
+    var donor=selectedDonor;
+    var response=responses.get(donor);
+    $('responseInitials').textContent=donor.card.querySelector('.donor-avatar').textContent;
+    $('responseName').textContent=donor.name;
+    $('responseDonorDetails').textContent=donor.card.querySelector('.donor-meta p').textContent;
+    $('responseOutcome').value=response||'Awaiting reply';
+    var fields=[
+      ['Hospital',draft.hospital],
+      ['Blood needed',draft.group+' · '+draft.component+' · '+draft.units],
+      ['Required by',draft.date],
+      ['Urgency',draft.urgency]
+    ];
+    if(draft.note)fields.push(['Coordination note',draft.note]);
+    $('responseRequestDetails').replaceChildren(...fields.flatMap(function(field){
+      var label=document.createElement('dt'),value=document.createElement('dd');
+      label.textContent=field[0]; value.textContent=field[1];
+      return [label,value];
+    }));
+    showResponseReceipt(response);
+  }
+
+  function availableScreen(id){
+    if(!Object.prototype.hasOwnProperty.call(titles,id))return 'create';
+    if(id==='results'&&!draft)return 'create';
+    if(id==='response'&&!selectedDonor)return draft?'results':'create';
+    return id;
+  }
+
   function showScreen(id,focus){
-    if(!Object.prototype.hasOwnProperty.call(titles,id))id='home';
+    var currentStep=steps.findIndex(function(step){return step.dataset.step===id});
+    $('requestSteps').hidden=currentStep===-1;
+    steps.forEach(function(step,index){
+      step.classList.toggle('complete',index<currentStep);
+      if(index===currentStep)step.setAttribute('aria-current','step');
+      else step.removeAttribute('aria-current');
+    });
     all('.screen').forEach(function(s){var active=s.id===id;s.classList.toggle('active',active);s.hidden=!active});
-    all('.nav-btn,.bottom-btn').forEach(function(b){var on=b.dataset.screen===id;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    var navScreen=currentStep===-1?id:'create';
+    all('.nav-btn,.bottom-btn').forEach(function(b){var on=b.dataset.screen===navScreen;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
     $('toast').classList.remove('show');
     $('crumb').textContent=titles[id];document.title=titles[id]+' | BloodLink AI';
     if(id==='results')renderResults();
+    if(id==='response')renderResponse();
+    if(id==='home')$('historyShortlist').hidden=!draft;
+    if(id==='lab'){
+      $('labBack').dataset.screen=draft?'results':'create';
+      $('labBack').textContent=draft?'Back to shortlist':'Back to request';
+    }
     window.scrollTo({top:0,behavior:'auto'});
     if(focus){var h=$(id).querySelector('h1,h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
   }
+
   function navigate(id){
+    id=availableScreen(id);
     if(location.hash!=='#'+id){
       var url=new URL(location.href);
       url.hash=id;
@@ -149,54 +239,99 @@
     }
     showScreen(id,true);
   }
-  function fromLocation(){showScreen(location.hash.slice(1)||'home',false)}
+
+  function fromLocation(){
+    var requested=location.hash.slice(1)||'create';
+    var id=availableScreen(requested);
+    if(requested!==id){
+      var url=new URL(location.href);
+      url.hash=id;
+      history.replaceState(null,'',url.href);
+    }
+    showScreen(id,false);
+  }
   window.addEventListener('popstate',fromLocation);window.addEventListener('hashchange',fromLocation);
   function setChoice(selector,chosen){all(selector).forEach(function(b){var on=b===chosen;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})}
   ['.role','.urgent'].forEach(function(sel){var active=document.querySelector(sel+'.active');if(active)setChoice(sel,active)});
   all('.nav-btn,.bottom-btn').forEach(function(b){b.setAttribute('aria-label',b.textContent.trim())});
   document.addEventListener('click',function(e){
-    var scenario=e.target.closest('[data-scenario]');
-    if(scenario){loadScenario(scenario.dataset.scenario);return}
     var nav=e.target.closest('[data-screen]');if(nav){navigate(nav.dataset.screen);return}
     var role=e.target.closest('.role');if(role){setChoice('.role',role);return}
     var urgent=e.target.closest('.urgent');if(urgent){setChoice('.urgent',urgent);return}
     var filter=e.target.closest('[data-filter]');if(filter){selectedFilter=filter.dataset.filter;renderResults();return}
-    var send=e.target.closest('.response-btn');if(send&&!send.disabled){send.textContent='Simulated';send.disabled=true;toast('Demo action recorded. No donor was contacted.');return}
+    var select=e.target.closest('.response-btn');
+    if(select){
+      var card=select.closest('.donor-card');
+      selectedDonor=samples.find(function(donor){return donor.card===card});
+      navigate('response');
+      return;
+    }
     var mini=e.target.closest('.mini');
     if(mini&&mini.closest('.incoming-card')){
-      var accepted=mini.classList.contains('accept'),status=document.createElement('span');status.className='status'+(accepted?' good':'');status.textContent=accepted?'Accepted (demo)':'Declined (demo)';mini.closest('.inline-actions').replaceChildren(status);toast('Sample response updated.');return;
+      var accepted=mini.classList.contains('accept'),status=document.createElement('span');status.className='status'+(accepted?' good':'');status.textContent=accepted?'Accepted':'Declined';mini.closest('.inline-actions').replaceChildren(status);toast('Response updated.');return;
     }
-    if(mini&&mini.closest('.report')){mini.textContent='Reviewed (demo)';mini.disabled=true;toast('Sample report marked reviewed.')}
+    if(mini&&mini.closest('.report')){mini.textContent='Reviewed';mini.disabled=true;toast('Report marked reviewed.')}
   });
-  $('enterApp').addEventListener('click',function(){var role=document.querySelector('.role.active').dataset.role;$('contact').value='';navigate(role==='donor'?'profile':role==='admin'?'admin':'home')});
-  function loadScenario(scenario){
-    $('requestForm').reset();
-    Object.entries(defaultDraft).forEach(function(entry){$(entry[0]).value=entry[1]});
-    if(scenario==='empty')$('group').value='AB−';
-    setChoice('.urgent',all('.urgent')[1]);
-    $('rankOrder').value=model?'model':'nearest';
-    sortResults();
-    $('requestForm').requestSubmit();
-  }
+  $('enterApp').addEventListener('click',function(){
+    var role=document.querySelector('.role.active').dataset.role;
+    navigate(role==='donor'?'profile':role==='admin'?'admin':'create');
+  });
 
-  $('requestForm').addEventListener('submit',function(e){
+  requestForm.addEventListener('submit',function(e){
     e.preventDefault();
-    var nextDraft={group:$('group').value,component:$('component').value,area:$('area').value.trim(),hospital:$('hospital').value.trim(),date:$('date').value,units:$('units').value};
+    var nextDraft={
+      group:$('group').value,
+      component:$('component').value,
+      area:$('area').value.trim(),
+      hospital:$('hospital').value.trim(),
+      date:$('date').value,
+      units:$('units').value,
+      urgency:document.querySelector('.urgent.active').textContent,
+      note:$('note').value.trim()
+    };
     if(!nextDraft.hospital||!nextDraft.area){
-      toast('Enter a sample hospital and area.');
+      toast('Enter a hospital and area.');
       (!nextDraft.hospital?$('hospital'):$('area')).focus();
       return;
     }
+    if(!draft||Object.keys(nextDraft).some(function(key){return nextDraft[key]!==draft[key]})){
+      responses.clear();
+      selectedDonor=null;
+    }
     draft=nextDraft;
-    $('contact').value='';selectedFilter='all';
-    cards.forEach(function(card){var b=card.querySelector('.response-btn');b.textContent='Simulate request';b.disabled=false});
-    var line=document.createElement('div');line.className='request-line';
-    var group=document.createElement('div');group.className='group-badge';group.textContent=draft.group;
-    var details=document.createElement('div'),name=document.createElement('strong'),meta=document.createElement('small');name.textContent=draft.hospital;meta.textContent=draft.units+' · '+draft.component+' · '+draft.date;details.append(name,meta);
-    var state=document.createElement('span');state.className='status';state.textContent='Demo draft';line.append(group,details,state);$('draftHistory').replaceChildren(line);$('draftHistory').hidden=false;
-    navigate('results');toast('Sample draft prepared. Nothing has been shared.');
+    selectedFilter='all';
+    $('rankOrder').value=model?'model':'nearest';
+    sortResults();
+    updateHistory();
+    navigate('results');
   });
-  function wireToggle(id,label){var el=$(id);el.addEventListener('click',function(){var on=el.classList.toggle('on');el.setAttribute('aria-pressed',String(on));if(id==='availabilityToggle')el.parentElement.querySelector('div div').textContent=on?'Demo visibility enabled':'Demo visibility paused';toast(label+' '+(on?'enabled':'paused')+' in this demo')})}
+
+  responseForm.addEventListener('submit',function(event){
+    event.preventDefault();
+    var response=$('responseOutcome').value;
+    responses.set(selectedDonor,response);
+    updateHistory();
+    showResponseReceipt(response);
+    $('receiptTitle').focus();
+  });
+
+  $('editResponse').addEventListener('click',function(){
+    showResponseReceipt(null);
+    $('responseOutcome').focus();
+  });
+
+  $('newRequest').addEventListener('click',function(){
+    draft=null;
+    selectedDonor=null;
+    responses.clear();
+    requestForm.reset();
+    $('requestExtras').open=false;
+    $('date').value=defaultDate;
+    setChoice('.urgent',all('.urgent')[1]);
+    navigate('create');
+  });
+
+  function wireToggle(id,label){var el=$(id);el.addEventListener('click',function(){var on=el.classList.toggle('on');el.setAttribute('aria-pressed',String(on));if(id==='availabilityToggle')el.parentElement.querySelector('div div').textContent=on?'Profile visible':'Profile hidden';toast(label+' '+(on?'enabled':'paused'))})}
   wireToggle('availabilityToggle','Donor availability');wireToggle('notifyToggle','Notifications');
   $('themeToggle').addEventListener('click',function(){var current=document.documentElement.dataset.theme|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var next=current==='dark'?'light':'dark';document.documentElement.dataset.theme=next;this.setAttribute('aria-label','Switch to '+(next==='dark'?'light':'dark')+' theme');toast((next==='dark'?'Dark':'Light')+' theme')});
   var toastTimer;function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2600)}
