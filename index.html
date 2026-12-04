@@ -4,80 +4,62 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="BloodLink AI — a blood request coordination showcase and a runnable machine-learning experiment using fictional data." />
+  <meta name="description" content="BloodLink AI — a blood request workflow with donor ranking and response tracking using fictional records." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2713%27 fill=%27%23b3203e%27/%3E%3Cpath d=%27M24 8C18 17 12 23 12 30a12 12 0 0 0 24 0c0-7-6-13-12-22Z%27 fill=%27white%27/%3E%3C/svg%3E" />
   <title>BloodLink AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/app.css">
-  <link rel="stylesheet" href="assets/showcase.css">
+  <link rel="stylesheet" href="assets/app.css?v=request-flow">
+  <link rel="stylesheet" href="assets/showcase.css?v=request-flow">
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="side-context"><div class="brand-lockup"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2C8 8 5 12 5 15.5a7 7 0 0 0 14 0C19 12 16 8 12 2Z"/><path d="M9 16h6m-3-3v6"/></svg></div><div><strong>BloodLink<span class="brand-ai"> AI</span></strong><span class="brand-sub">Donation coordination</span></div></div><div class="demo-chip">Interactive demo</div></div>
+    <div class="side-context"><div class="brand-lockup"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2C8 8 5 12 5 15.5a7 7 0 0 0 14 0C19 12 16 8 12 2Z"/><path d="M9 16h6m-3-3v6"/></svg></div><div><strong>BloodLink<span class="brand-ai"> AI</span></strong><span class="brand-sub">Donation coordination</span></div></div></div>
     <nav class="nav" aria-label="Main navigation">
-      <button class="nav-btn active" data-screen="home"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></span><span>Overview</span></button>
-      <button class="nav-btn" data-screen="create"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span><span>Request blood</span></button>
-      <button class="nav-btn" data-screen="results"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></span><span>Find donors</span></button>
+      <button class="nav-btn active" data-screen="create"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span><span>New request</span></button>
+      <button class="nav-btn" data-screen="home"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></span><span>Request history</span></button>
       <button class="nav-btn" data-screen="profile"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 8.5c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10a4.5 4.5 0 0 1 8.8-1.4 4.5 4.5 0 0 1 8.8 1.4Z"/></svg></span><span>Donor profile</span></button>
       <button class="nav-btn" data-screen="admin"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Admin</span></button>
-      <button class="nav-btn" data-screen="lab"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8 15h8"/></svg></span><span>Model lab</span></button>
     </nav>
-    <div class="side-note"><strong>Project showcase</strong>All records are fictional. No donors are contacted.<button class="side-link" data-screen="welcome">Explore demo roles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div class="top-heading"><div class="mobile-brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2C8 8 5 12 5 15.5a7 7 0 0 0 14 0C19 12 16 8 12 2Z"/><path d="M9 16h6m-3-3v6"/></svg></div><b>BloodLink AI</b></div><span class="top-divider"></span><div class="crumb" id="crumb">Overview</div></div><div class="top-actions"><span class="top-demo"><i aria-hidden="true"></i><span>Demo<span class="desktop-mode-word"> mode</span></span></span><button class="icon-btn theme-btn" id="themeToggle" aria-label="Switch color theme" title="Switch color theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg></button><button class="avatar" data-screen="welcome" aria-label="Switch demo role" title="Switch demo role">A</button></div></header>
+    <header class="topbar"><div class="top-heading"><div class="mobile-brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2C8 8 5 12 5 15.5a7 7 0 0 0 14 0C19 12 16 8 12 2Z"/><path d="M9 16h6m-3-3v6"/></svg></div><b>BloodLink AI</b></div><span class="top-divider"></span><div class="crumb" id="crumb">New request</div></div><div class="top-actions"><span class="data-notice"><i aria-hidden="true"></i><span>Fictional records</span></span><button class="icon-btn theme-btn" id="themeToggle" aria-label="Switch color theme" title="Switch color theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg></button><button class="avatar" data-screen="welcome" aria-label="Switch role" title="Switch role">Roles</button></div></header>
     <div class="content">
+      <ol class="request-steps" id="requestSteps" aria-label="Request progress">
+        <li data-step="create" aria-current="step"><span class="step-number">1</span><span>Request details</span></li>
+        <li data-step="results"><span class="step-number">2</span><span>Donor shortlist</span></li>
+        <li data-step="response"><span class="step-number">3</span><span>Record response</span></li>
+      </ol>
       <section class="screen" id="welcome">
         <div class="welcome">
           <div class="welcome-visual"><img loading="lazy" src="assets/donation.webp" alt="Illustration of community donors connected near a clinic"><div class="visual-caption"><strong>One request. One coordinated response.</strong><span>A clearer alternative to scattered group messages.</span></div></div>
           <div class="welcome-panel">
-            <h1>Choose a demo role</h1><p>Walk through a fictional request from the requester, donor or admin view.</p>
+            <h1>Choose a role</h1><p>Walk through a fictional request from the requester, donor or admin view.</p>
             <div class="role-picker" role="group" aria-label="Choose role"><button class="role active" data-role="requester">Requester <small>Find help</small></button><button class="role" data-role="donor">Donor <small>Respond</small></button><button class="role" data-role="admin">Admin <small>Review</small></button></div>
-            <button class="btn btn-primary btn-block" id="enterApp">Continue to demo <span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></button>
-            <p class="microcopy">Demo data only. No sign-in is needed. This prototype does not verify medical eligibility, contact donors, or store personal information.</p>
+            <button class="btn btn-primary btn-block" id="enterApp">Continue <span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></button>
+            <p class="microcopy">All roles use fictional records. Changes stay in this browser session.</p>
           </div>
         </div>
       </section>
 
-      <section class="screen active" id="home">
-        <div class="showcase-hero">
-          <div class="showcase-intro">
-            <span class="showcase-kicker">Interactive project demo</span>
-            <h1>Blood requests,<br> from draft to <em>response.</em></h1>
-            <p>Run a sample request in Indore and see how a model trained on synthetic data ranks fictional donors by predicted reply likelihood.</p>
-            <div class="showcase-actions">
-              <button class="btn btn-primary" data-scenario="standard">Run sample request</button>
-              <button class="btn btn-secondary" data-screen="lab">Explore the model</button>
-            </div>
-            <small>Fictional records only. No donors are contacted.</small>
-          </div>
-          <div class="flow-preview">
-            <div class="flow-top"><span>Sample request</span><span class="flow-location">VIJAY NAGAR, INDORE</span></div>
-            <div class="flow-request">
-              <span class="flow-group">B+</span>
-              <div><strong>Whole blood</strong><span>2 units · Demo request</span></div>
-            </div>
-            <div class="flow-step"><span>01</span><div><strong>Filter sample records</strong><small>Exact group label and supported fixture</small></div></div>
-            <div class="flow-step"><span>02</span><div><strong>Rank by predicted reply</strong><small>Logistic regression · four inputs</small></div></div>
-            <div class="flow-step"><span>03</span><div><strong>Simulate outreach</strong><small>In-browser confirmation only</small></div></div>
-          </div>
+      <section class="screen" id="home" hidden>
+        <div class="header-row">
+          <div><h1 class="section-title">Request history</h1><p class="section-copy">Review the latest request from this session.</p></div>
+          <button class="btn btn-primary" data-screen="create">Open request form</button>
         </div>
-        <div class="section-label showcase-section"><h2>Demo scenarios</h2><button class="text-action" data-screen="create">Build a custom request</button></div>
-        <div class="scenario-list">
-          <button class="scenario" data-scenario="standard"><span class="group-badge">B+</span><span><strong>Compare donor rankings</strong><small>Switch between model score and distance</small></span><span class="scenario-chevron" aria-hidden="true">›</span></button>
-          <button class="scenario" data-scenario="empty"><span class="group-badge">AB−</span><span><strong>Test an empty result</strong><small>See what happens when there are no matching fixtures</small></span><span class="scenario-chevron" aria-hidden="true">›</span></button>
-        </div>
-        <div class="activity"><div class="activity-head"><div><h3>Request history</h3><span class="small-muted">Sample records and this session’s latest draft</span></div><button class="btn btn-ghost" data-screen="create">New request <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div><div id="draftHistory" hidden></div>
-          <div class="request-line"><div class="group-badge">B+</div><div><strong>Bombay Hospital, Indore</strong><small>2 units · Whole blood · Today</small></div><span class="status">3 responses</span></div>
-          <div class="request-line"><div class="group-badge">O−</div><div><strong>CHL Hospital</strong><small>1 unit · Platelets · Fulfilled 12 Oct</small></div><span class="status good">Fulfilled</span></div>
+        <div class="activity">
+          <p class="history-empty" id="historyEmpty">Your request will appear here after you review the shortlist.</p>
+          <div id="draftHistory" hidden></div>
+          <button class="btn btn-secondary history-link" id="historyShortlist" data-screen="results" hidden>Open shortlist</button>
         </div>
       </section>
 
-      <section class="screen" id="create">
-        <div class="header-row"><div><h1 class="section-title">Create a blood request</h1><p class="section-copy">Prepare a sample request and review matching demo records. Nothing is sent to a real donor.</p></div></div>
+      <section class="screen active" id="create">
+        <div class="header-row">
+          <div><h1 class="section-title">Request blood</h1><p class="section-copy">Check the request details to find a donor shortlist.</p></div>
+        </div>
         <div class="form-layout">
           <form class="form-card" id="requestForm">
             <div class="form-grid">
@@ -87,33 +69,92 @@
               <div class="field"><label for="area">Area</label><input class="input" id="area" required value="Vijay Nagar, Indore"></div>
               <div class="field"><label for="date">Required by</label><input class="input" id="date" type="date" required></div>
               <div class="field"><label for="units">Units required</label><select class="select" id="units"><option>1 unit</option><option selected>2 units</option><option>3 units</option><option>4+ units</option></select></div>
-              <div class="field"><label for="contact">Contact number</label><input class="input" id="contact" type="tel" placeholder="Disabled in demo" autocomplete="off" disabled></div>
-              <div class="field full"><label id="urgencyLabel">Urgency</label><div class="urgent-choice" role="group" aria-labelledby="urgencyLabel"><button type="button" class="urgent">Standard</button><button type="button" class="urgent active">Urgent</button><button type="button" class="urgent">Critical</button></div></div>
-              <div class="field full"><label for="note">Note for donors</label><textarea class="textarea" id="note" rows="3">Please contact before travelling. The hospital blood bank will confirm timing.</textarea></div>
+              <details class="request-extras full" id="requestExtras">
+                <summary>Urgency and coordination note</summary>
+                <div class="field"><label id="urgencyLabel">Urgency</label><div class="urgent-choice" role="group" aria-labelledby="urgencyLabel"><button type="button" class="urgent">Standard</button><button type="button" class="urgent active">Urgent</button><button type="button" class="urgent">Critical</button></div></div>
+                <div class="field"><label for="note">Coordination note <span class="optional">(optional)</span></label><textarea class="textarea" id="note" rows="2" maxlength="280" placeholder="Add a note for this request"></textarea></div>
+              </details>
             </div>
-            <button class="btn btn-primary btn-block" type="submit">Review demo donors <span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></button>
+            <button class="btn btn-primary btn-block" type="submit">Find donors</button>
           </form>
-          <aside class="summary-card"><h3>Demo request rules</h3><div class="rule"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>Hospital verification</strong><span>Always confirm the requirement with the hospital blood bank.</span></div></div><div class="rule"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span><div><strong>Hospital confirmation first</strong><span>Sample results use exact group labels only. The hospital must confirm component compatibility and eligibility.</span></div></div><div class="rule"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><strong>Share carefully</strong><span>Use a point of contact who can coordinate donor calls.</span></div></div></aside>
+          <aside class="summary-card request-context">
+            <h2>About these records</h2>
+            <p>The available records cover whole blood in Vijay Nagar, Indore. Requests and responses stay in this browser session.</p>
+            <p>Use fictional details. A hospital blood bank determines compatibility and donor eligibility.</p>
+          </aside>
         </div>
       </section>
 
       <section class="screen" id="results">
-        <div class="header-row"><div><h1 class="section-title" id="resultsTitle" aria-live="polite">Sample donor records</h1><p class="section-copy" id="resultsContext">B+ · Whole blood · Vijay Nagar, Indore</p></div><button class="btn btn-secondary" data-screen="create"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m14 5 5 5M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg></span>Edit request</button></div>
-        <div class="results-layout"><div>
-          <div class="result-controls"><label for="rankOrder">Order by</label><select class="select" id="rankOrder"><option value="model">Predicted reply</option><option value="nearest">Nearest first</option></select></div>
-          <div class="filter-bar" role="group" aria-label="Filter sample donors"><button class="filter active" data-filter="all" aria-pressed="true">All sample matches</button><button class="filter" data-filter="available" aria-pressed="false">Available now</button><button class="filter" data-filter="nearby" aria-pressed="false">Within 5 km</button></div><div class="donor-list" id="donorList">
-          <article class="donor-card" data-prior-response=".56" data-inactive-days="4" data-available="1"><div class="donor-avatar">RM</div><div class="donor-meta"><strong>Riya M.</strong><p>B+ · 2.1 km · Vijay Nagar</p><div class="donor-tags"><span class="tag available">Available now</span><span class="tag">Active 4 days ago</span></div></div><div class="score"><strong class="donor-score">—</strong><span>simulated reply</span><button class="response-btn">Simulate request</button></div></article>
-          <article class="donor-card" data-prior-response=".64" data-inactive-days="2" data-available="0"><div class="donor-avatar">AK</div><div class="donor-meta"><strong>Arjun K.</strong><p>B+ · 3.4 km · Scheme No. 54</p><div class="donor-tags"><span class="tag available">Available today</span><span class="tag">Usually responds quickly</span></div></div><div class="score"><strong class="donor-score">—</strong><span>simulated reply</span><button class="response-btn">Simulate request</button></div></article>
-          <article class="donor-card" data-prior-response=".43" data-inactive-days="2" data-available="0"><div class="donor-avatar">NS</div><div class="donor-meta"><strong>Neha S.</strong><p>O+ · 4.8 km · Palasia</p><div class="donor-tags"><span class="tag">Check before calling</span><span class="tag">Last active 2 days ago</span></div></div><div class="score"><strong class="donor-score">—</strong><span>simulated reply</span><button class="response-btn">Simulate request</button></div></article>
-          <article class="donor-card" data-prior-response=".96" data-inactive-days="1" data-available="0"><div class="donor-avatar">VP</div><div class="donor-meta"><strong>Varun P.</strong><p>B+ · 6.2 km · Nipania</p><div class="donor-tags"><span class="tag">Evenings preferred</span></div></div><div class="score"><strong class="donor-score">—</strong><span>simulated reply</span><button class="response-btn">Simulate request</button></div></article>
-          <article class="donor-card" data-prior-response=".39" data-inactive-days="16" data-available="0"><div class="donor-avatar">SJ</div><div class="donor-meta"><strong>Simran J.</strong><p>B+ · 7.0 km · Bengali Square</p><div class="donor-tags"><span class="tag">Active 16 days ago</span></div></div><div class="score"><strong class="donor-score">—</strong><span>simulated reply</span><button class="response-btn">Simulate request</button></div></article>
-        </div></div><aside class="legend"><h3>What the score means</h3><p>Each percentage is the model’s simulated chance of a reply within 24 hours. Group labels filter the sample list before scoring.</p><button class="btn btn-secondary" data-screen="lab">See how scoring works</button><p class="safety-note">All records are fictional. Hospital blood banks determine clinical compatibility and donor eligibility.</p></aside></div>
+        <div class="header-row">
+          <div><h1 class="section-title">Donor shortlist</h1><p class="section-copy" id="resultsContext"></p></div>
+          <div class="lab-actions">
+            <button class="btn btn-secondary" data-screen="create">Edit request</button>
+            <button class="btn btn-secondary" data-screen="lab">See the model</button>
+          </div>
+        </div>
+        <div class="results-layout">
+          <div>
+            <div class="shortlist-tools">
+              <p class="match-count" id="resultsTitle" role="status"></p>
+              <div class="result-controls"><label for="rankOrder">Sort by</label><select class="select" id="rankOrder"><option value="model">Predicted reply</option><option value="nearest">Nearest first</option></select></div>
+            </div>
+            <div class="filter-bar" role="group" aria-label="Filter donors"><button class="filter active" data-filter="all" aria-pressed="true">All matches</button><button class="filter" data-filter="available" aria-pressed="false">Available now</button><button class="filter" data-filter="nearby" aria-pressed="false">Within 5 km</button></div>
+            <div class="donor-list" id="donorList">
+          <article class="donor-card" data-prior-response=".56" data-inactive-days="4" data-available="1"><div class="donor-avatar">RM</div><div class="donor-meta"><strong>Riya M.</strong><p>B+ · 2.1 km · Vijay Nagar</p><div class="donor-tags"><span class="tag available">Available now</span><span class="tag">Active 4 days ago</span></div></div><div class="score"><strong class="donor-score">—</strong><span>24h reply estimate</span><button class="response-btn">Select donor</button></div></article>
+          <article class="donor-card" data-prior-response=".64" data-inactive-days="2" data-available="0"><div class="donor-avatar">AK</div><div class="donor-meta"><strong>Arjun K.</strong><p>B+ · 3.4 km · Scheme No. 54</p><div class="donor-tags"><span class="tag available">Available today</span><span class="tag">Usually responds quickly</span></div></div><div class="score"><strong class="donor-score">—</strong><span>24h reply estimate</span><button class="response-btn">Select donor</button></div></article>
+          <article class="donor-card" data-prior-response=".43" data-inactive-days="2" data-available="0"><div class="donor-avatar">NS</div><div class="donor-meta"><strong>Neha S.</strong><p>O+ · 4.8 km · Palasia</p><div class="donor-tags"><span class="tag">Check before calling</span><span class="tag">Last active 2 days ago</span></div></div><div class="score"><strong class="donor-score">—</strong><span>24h reply estimate</span><button class="response-btn">Select donor</button></div></article>
+          <article class="donor-card" data-prior-response=".96" data-inactive-days="1" data-available="0"><div class="donor-avatar">VP</div><div class="donor-meta"><strong>Varun P.</strong><p>B+ · 6.2 km · Nipania</p><div class="donor-tags"><span class="tag">Evenings preferred</span></div></div><div class="score"><strong class="donor-score">—</strong><span>24h reply estimate</span><button class="response-btn">Select donor</button></div></article>
+          <article class="donor-card" data-prior-response=".39" data-inactive-days="16" data-available="0"><div class="donor-avatar">SJ</div><div class="donor-meta"><strong>Simran J.</strong><p>B+ · 7.0 km · Bengali Square</p><div class="donor-tags"><span class="tag">Active 16 days ago</span></div></div><div class="score"><strong class="donor-score">—</strong><span>24h reply estimate</span><button class="response-btn">Select donor</button></div></article>
+            </div>
+          </div>
+          <aside class="legend">
+            <h2>How donors are ranked</h2>
+            <p>The model estimates who might reply within 24 hours using distance, availability, reply history and recent activity.</p>
+            <p class="safety-note">Scores are based on fictional records. A hospital blood bank determines compatibility and eligibility.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="screen" id="response">
+        <div class="header-row">
+          <div><h1 class="section-title">Record a response</h1><p class="section-copy">Update the request with this donor’s response.</p></div>
+          <button class="btn btn-secondary" data-screen="results">Back to shortlist</button>
+        </div>
+        <div class="form-layout">
+          <div class="form-card">
+            <div class="response-person">
+              <div class="donor-avatar" id="responseInitials" aria-hidden="true"></div>
+              <div><h2 id="responseName"></h2><p id="responseDonorDetails"></p></div>
+            </div>
+            <form id="responseForm">
+              <div class="field"><label for="responseOutcome">Response</label><select class="select" id="responseOutcome"><option>Awaiting reply</option><option>Accepted</option><option>Declined</option></select></div>
+              <p class="response-note">This update stays in your browser session. No message is sent.</p>
+              <button class="btn btn-primary" type="submit">Save response</button>
+            </form>
+            <div id="responseReceipt" class="response-receipt" hidden>
+              <h3 tabindex="-1" id="receiptTitle">Response saved</h3>
+              <p id="receiptStatus"></p>
+              <div class="receipt-actions">
+                <button class="btn btn-secondary" id="editResponse">Edit response</button>
+                <button class="btn btn-primary" id="newRequest">Start a new request</button>
+              </div>
+            </div>
+          </div>
+          <aside class="summary-card request-context">
+            <h2>Request details</h2>
+            <dl class="response-details" id="responseRequestDetails"></dl>
+          </aside>
+        </div>
       </section>
 
       <section class="screen" id="lab">
         <div class="header-row">
           <div><h1 class="section-title">Model lab</h1><p class="section-copy">Change a fictional donor’s inputs and watch the logistic regression model recalculate their chance of replying within 24 hours.</p></div>
-          <a class="btn btn-secondary" href="https://github.com/sudo-Mystic/bloodlink-ai/tree/design/bloodlink-ui-refresh/notebooks">View notebooks</a>
+          <div class="lab-actions">
+            <button class="btn btn-secondary" id="labBack" data-screen="create">Back to request</button>
+            <a class="btn btn-secondary" href="https://github.com/sudo-Mystic/bloodlink-ai/tree/main/notebooks">View notebooks</a>
+          </div>
         </div>
         <div class="lab-grid">
           <form class="lab-controls" id="labInputs">
@@ -160,7 +201,7 @@
 
       <section class="screen" id="profile">
         <div class="header-row"><div><h1 class="section-title">Donor profile</h1><p class="section-copy">Control when and how you receive requests.</p></div></div>
-        <div class="profile-grid"><aside class="profile-card"><div class="profile-big">B+</div><h2>Aarav Sharma</h2><p>Vijay Nagar, Indore</p><div class="availability"><div><strong>Available to donate</strong><div style="font-size:11px;color:#aebec5;margin-top:3px">Demo visibility</div></div><button class="toggle on" id="availabilityToggle" aria-label="Toggle availability" aria-pressed="true"></button></div></aside><div><div class="preferences"><h3>Request preferences</h3><div class="pref-row"><span>Maximum travel distance</span><strong>8 km</strong></div><div class="pref-row"><span>Preferred contact</span><strong>Phone call</strong></div><div class="pref-row"><span>Quiet hours</span><strong>10 PM to 7 AM</strong></div><div class="pref-row"><span>Notifications</span><button class="toggle on" id="notifyToggle" aria-label="Toggle notifications" aria-pressed="true"></button></div></div><div class="incoming"><h3>Incoming requests</h3><div class="incoming-card"><div class="group-badge">B+</div><div><strong>Bombay Hospital</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">2.1 km · needed today</div></div><div class="inline-actions"><button class="mini accept">Accept</button><button class="mini">Decline</button></div></div><div class="incoming-card"><div class="group-badge">B+</div><div><strong>Medanta Hospital</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">5.7 km · needed tomorrow</div></div><div class="inline-actions"><button class="mini accept">Accept</button><button class="mini">Decline</button></div></div></div></div></div>
+        <div class="profile-grid"><aside class="profile-card"><div class="profile-big">B+</div><h2>Aarav Sharma</h2><p>Vijay Nagar, Indore</p><div class="availability"><div><strong>Available to donate</strong><div style="font-size:11px;color:#aebec5;margin-top:3px">Profile visibility</div></div><button class="toggle on" id="availabilityToggle" aria-label="Toggle availability" aria-pressed="true"></button></div></aside><div><div class="preferences"><h3>Request preferences</h3><div class="pref-row"><span>Maximum travel distance</span><strong>8 km</strong></div><div class="pref-row"><span>Preferred contact</span><strong>Phone call</strong></div><div class="pref-row"><span>Quiet hours</span><strong>10 PM to 7 AM</strong></div><div class="pref-row"><span>Notifications</span><button class="toggle on" id="notifyToggle" aria-label="Toggle notifications" aria-pressed="true"></button></div></div><div class="incoming"><h3>Incoming requests</h3><div class="incoming-card"><div class="group-badge">B+</div><div><strong>Bombay Hospital</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">2.1 km · needed today</div></div><div class="inline-actions"><button class="mini accept">Accept</button><button class="mini">Decline</button></div></div><div class="incoming-card"><div class="group-badge">B+</div><div><strong>Medanta Hospital</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">5.7 km · needed tomorrow</div></div><div class="inline-actions"><button class="mini accept">Accept</button><button class="mini">Decline</button></div></div></div></div></div>
       </section>
 
       <section class="screen" id="admin">
@@ -171,9 +212,9 @@
     </div>
   </main>
 </div>
-<nav class="bottom-nav" aria-label="Mobile navigation"><button class="bottom-btn active" data-screen="home"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></span>Home</button><button class="bottom-btn" data-screen="create"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span>Request</button><button class="bottom-btn" data-screen="results"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></span>Donors</button><button class="bottom-btn" data-screen="profile"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 8.5c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10a4.5 4.5 0 0 1 8.8-1.4 4.5 4.5 0 0 1 8.8 1.4Z"/></svg></span>Profile</button><button class="bottom-btn" data-screen="admin"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Admin</button></nav>
+<nav class="bottom-nav" aria-label="Mobile navigation"><button class="bottom-btn active" data-screen="create"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span>Request</button><button class="bottom-btn" data-screen="home"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></span>History</button><button class="bottom-btn" data-screen="profile"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 8.5c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10a4.5 4.5 0 0 1 8.8-1.4 4.5 4.5 0 0 1 8.8 1.4Z"/></svg></span>Profile</button><button class="bottom-btn" data-screen="admin"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Admin</button></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/model-snapshot.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=request-flow"></script>
 </body>
 </html>

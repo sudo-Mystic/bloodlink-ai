@@ -4,15 +4,15 @@
 
 > BloodLink AI is a prototype that demonstrates how a requester might coordinate a blood request and how a donor might respond. Using fictional records, it first filters candidates for the sample request and then ranks them by the predicted chance of a reply within 24 hours. I trained and evaluated the ranking model in Python and exported the fitted logistic-regression coefficients so the website can run the same prediction directly in the browser.
 
-## Three-minute demo
+## Three-minute walkthrough
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00–0:35 | Overview → **Run sample request** | “This B+ whole-blood request has four sample records. The fixture filters by the selected group label, area and component before ranking.” |
-| 0:35–1:10 | Toggle **Predicted reply** and **Nearest first**, then click **Simulate request** | “A farther candidate can move up if their input features give a higher estimated reply likelihood. The outreach button records a simulated action in this session.” |
-| 1:10–1:50 | **See how scoring works** → change **Available now** and **Distance** | “These are the four inputs to the fitted formula. Each value contributes to the log-odds. The sigmoid converts the sum to a probability.” |
-| 1:50–2:25 | Open **Compare validation models** | “Logistic regression had the lowest validation log loss. We checked its final classification and ranking metrics on an independent synthetic test cohort.” |
-| 2:25–3:00 | Overview → **Test an empty result**, then **Donor profile** if time allows | “When the case has no sample records, the app shows an empty state. The donor and admin views illustrate what follow-up could look like.” |
+| 0:00–0:35 | **Request blood → Find donors** | “This prefilled B+ whole-blood request brings up four fictional donor records. The shortlist first filters by group label, area and component.” |
+| 0:35–1:10 | Switch **Predicted reply** to **Nearest first** | “Varun is farther away than Arjun, but ranks higher by predicted reply because the model also uses availability, reply history and recent activity.” |
+| 1:10–1:55 | **See the model** → toggle **Available now** → **Back to shortlist** | “When I toggle one feature, the fitted logistic model recalculates the estimated probability of a reply within 24 hours.” |
+| 1:55–2:30 | **Select donor** → choose **Accepted** → **Save response** | “Once a response comes in, the requester can record it here. The saved status also appears in the shortlist.” |
+| 2:30–3:00 | Optional: **Back to shortlist → Edit request** → choose **AB−** → **Find donors** | “When the request has no matching records, the shortlist shows why and offers a way to edit the request.” |
 
 Have the [architecture and result tables](ARCHITECTURE.md) and [notebooks](../notebooks/) open in separate tabs so you can jump straight to the implementation.
 

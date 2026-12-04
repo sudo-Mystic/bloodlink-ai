@@ -4,14 +4,14 @@ An interactive prototype for coordinating blood requests, paired with a machine-
 
 [Open the live showcase](https://sudo-mystic.github.io/bloodlink-ai/) · [Viva walkthrough](docs/VIVA.md) · [Model notebooks](notebooks/) · [Architecture and evaluation](docs/ARCHITECTURE.md)
 
-![BloodLink AI showcase with a sample request, ranking steps and demo scenarios](docs/showcase.webp)
+![BloodLink AI request form with a three-step progress indicator](docs/showcase.webp)
 
 ## Try it in two minutes
 
-1. Select **Run sample request** to see a B+ whole-blood fixture with four sample donor records.
-2. Change **Order by** from **Predicted reply** to **Nearest first**. The order changes because the model also uses availability, past reply rate and activity recency.
-3. Open **Model lab**. Turn off availability or change the distance, then expand **Compare validation models**.
-4. Return to the overview and select **Test an empty result** to see the AB− request with zero records.
+1. The site opens to a prefilled B+ request. Select **Find donors** to open the shortlist.
+2. Switch **Sort by** from **Predicted reply** to **Nearest first** to compare the two orders.
+3. Select a donor, choose a response and click **Save response**. The shortlist shows the saved status when you return.
+4. From the shortlist, open **See the model** to change the inputs and inspect the evaluation results.
 
 Use **Donor profile** to accept or decline a sample request, or **Admin** to mark a sample report reviewed. The interface uses fictional records and session-only actions. Clinical compatibility and donor eligibility require a hospital blood bank.
 
@@ -19,11 +19,11 @@ Use **Donor profile** to accept or decline a sample request, or **Admin** to mar
 
 | Path | What you can show |
 | --- | --- |
-| [`index.html`](index.html), [`assets/`](assets/) | Browser demo, feature inputs, candidate sorting, and the exported model coefficients |
+| [`index.html`](index.html), [`assets/`](assets/) | Request workflow, feature inputs, candidate sorting, and the exported model coefficients |
 | [`01_synthetic_data.ipynb`](notebooks/01_synthetic_data.ipynb) | Seeded data generation and independent donor/request cohorts |
 | [`02_response_models.ipynb`](notebooks/02_response_models.ipynb) | Logistic regression, random forest, histogram gradient boosting, and a constant baseline |
 | [`03_candidate_ranking.ipynb`](notebooks/03_candidate_ranking.ipynb) | Ranking baselines, checks for the fixture rules, and browser export |
-| [`docs/VIVA.md`](docs/VIVA.md) | Spoken intro, click-by-click demo and likely examiner questions |
+| [`docs/VIVA.md`](docs/VIVA.md) | Spoken intro, click-by-click walkthrough and likely examiner questions |
 
 ## Run the showcase locally
 
