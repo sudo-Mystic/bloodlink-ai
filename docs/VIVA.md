@@ -14,6 +14,8 @@
 | 1:55–2:30 | **Select donor** → choose **Accepted** → **Save response** | “Once a response comes in, the requester can record it here. The saved status also appears in the shortlist.” |
 | 2:30–3:00 | Optional: **Back to shortlist → Edit request** → choose **AB−** → **Find donors** | “When the request has no matching records, the shortlist shows why and offers a way to edit the request.” |
 
+**Technical details** also opens directly from the main navigation. Use **Workflow** to explain why the project exists, **Model lab** to change an input, and **Evaluation** to compare the ranker with its baselines.
+
 Have the [architecture and result tables](ARCHITECTURE.md) and [notebooks](../notebooks/) open in separate tabs so you can jump straight to the implementation.
 
 ## Likely questions

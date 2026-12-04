@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var titles={welcome:'Choose a role',home:'Request history',create:'New request',results:'Donor shortlist',response:'Record a response',profile:'Donor profile',admin:'Admin overview',lab:'Model lab'};
+  var titles={welcome:'Choose a role',home:'Request history',create:'New request',results:'Donor shortlist',response:'Record a response',profile:'Donor profile',admin:'Admin overview',lab:'Technical details'};
   var $=function(id){return document.getElementById(id)};
   var all=function(sel){return Array.from(document.querySelectorAll(sel))};
   var date=new Date();
@@ -9,6 +9,7 @@
   var requestForm=$('requestForm');
   var responseForm=$('responseForm');
   var defaultDate=$('date').value;
+  var technicalReturn='create';
   var draft=null;
   var selectedDonor=null;
   var responses=new Map();
@@ -46,19 +47,112 @@
     return {card:card,name:name,group:parts[0],distance:features.distance_km,available:features.available_now===1,score:score};
   });
   if(!model){
-    $('rankOrder').value='nearest';
-    $('rankOrder').querySelector('[value="model"]').disabled=true;
+    ['rankOrder','pipelineOrder'].forEach(function(id){
+      $(id).value='nearest';
+      $(id).querySelector('[value="model"]').disabled=true;
+    });
+  }
+
+  function orderedDonors(donors,order){
+    return donors.slice().sort(function(a,b){
+      return (order==='nearest'?0:b.score-a.score)||a.distance-b.distance;
+    });
   }
 
   function sortResults(){
-    var nearest=$('rankOrder').value==='nearest';
-    var ordered=samples.slice().sort(function(a,b){
-      return (nearest?0:b.score-a.score)||a.distance-b.distance;
-    });
+    var ordered=orderedDonors(samples,$('rankOrder').value);
     $('donorList').append(...ordered.map(function(record){return record.card}),empty);
   }
   $('rankOrder').addEventListener('change',sortResults);
   sortResults();
+
+  var topicTabs=all('[data-topic-tab]');
+  function selectTopic(topic){
+    topicTabs.forEach(function(tab){
+      var active=tab.dataset.topicTab===topic;
+      tab.setAttribute('aria-selected',String(active));
+      tab.tabIndex=active?0:-1;
+      $(tab.getAttribute('aria-controls')).hidden=!active;
+    });
+  }
+
+  topicTabs.forEach(function(tab,index){
+    tab.addEventListener('click',function(){selectTopic(tab.dataset.topicTab)});
+    tab.addEventListener('keydown',function(event){
+      var targets={Home:0,End:topicTabs.length-1,ArrowLeft:index-1,ArrowRight:index+1};
+      if(!Object.prototype.hasOwnProperty.call(targets,event.key))return;
+      event.preventDefault();
+      var next=topicTabs[(targets[event.key]+topicTabs.length)%topicTabs.length];
+      selectTopic(next.dataset.topicTab);
+      next.focus();
+    });
+  });
+
+  var pipelineStep='request';
+  var pipelineCopy={
+    request:['Capture request details','The shortlist uses the blood group, component and area. The request also keeps the hospital, units, deadline and urgency for coordination.'],
+    filter:['Filter the available records','Only exact group labels are matched in the supported area and component. A hospital blood bank makes clinical compatibility decisions.'],
+    rank:['Order the shortlist','Switch between the model and distance to see what changes. The model estimates a simulated reply within 24 hours.'],
+    record:['Save a response','The requester selects a donor and records their response. The saved status appears on the shortlist.']
+  };
+
+  function renderPipeline(){
+    var input={
+      group:$('pipelineGroup').value,
+      component:$('pipelineComponent').value,
+      area:'Vijay Nagar, Indore'
+    };
+    var matches=matchingDonors(input);
+    var [heading,explanation]=pipelineCopy[pipelineStep];
+    var showRank=pipelineStep==='rank'&&matches.length>0;
+    var showRecord=pipelineStep==='record'&&matches.length>0;
+    $('pipelineHeading').textContent=heading;
+    $('pipelineExplanation').textContent=explanation;
+    $('pipelineOrderControl').hidden=!showRank;
+    $('pipelineDonors').hidden=!showRank;
+    $('pipelineStatusControl').hidden=!showRecord;
+    var summary;
+    if(pipelineStep==='request'){
+      summary=[input.group,input.component,input.area].join(' · ');
+    }else if(!supportsRequest(input)){
+      summary='0 matches. The records here cover whole blood in Vijay Nagar.';
+    }else if(pipelineStep==='filter'||!matches.length){
+      summary=samples.length+' records checked · '+matches.length+' '+(matches.length===1?'match':'matches');
+    }else if(showRecord){
+      var donorSelect=$('pipelineDonor');
+      var previousDonor=donorSelect.value;
+      var candidates=orderedDonors(matches,$('pipelineOrder').value);
+      donorSelect.replaceChildren(...candidates.map(function(donor){return new Option(donor.name,donor.name)}));
+      if(candidates.some(function(donor){return donor.name===previousDonor}))donorSelect.value=previousDonor;
+      summary=donorSelect.value+' · '+$('pipelineStatus').value;
+    }else{
+      summary=matches.length+' '+(matches.length===1?'donor':'donors')+' in the shortlist';
+    }
+    $('pipelineSummary').textContent=summary;
+    if(showRank){
+      $('pipelineDonors').replaceChildren(...orderedDonors(matches,$('pipelineOrder').value).map(function(donor){
+        var line=document.createElement('li');
+        var name=document.createElement('strong');
+        var details=document.createElement('span');
+        name.textContent=donor.name;
+        details.textContent=donor.distance+' km'+(model?' · '+percent(donor.score)+' estimated reply':'');
+        line.append(name,details);
+        return line;
+      }));
+    }
+  }
+
+  all('[data-pipeline-step]').forEach(function(button){
+    button.addEventListener('click',function(){
+      pipelineStep=button.dataset.pipelineStep;
+      setChoice('[data-pipeline-step]',button);
+      renderPipeline();
+    });
+  });
+  ['pipelineGroup','pipelineComponent','pipelineOrder','pipelineDonor','pipelineStatus'].forEach(function(id){
+    $(id).addEventListener('change',renderPipeline);
+  });
+  renderPipeline();
 
   var labFields=['lab-distance','lab-prior','lab-days'];
   function renderLab(){
@@ -91,6 +185,36 @@
   $('labInputs').addEventListener('reset',function(){requestAnimationFrame(renderLab)});
   renderLab();
 
+  var rankingMetrics={
+    ndcg_at_k:'Rewards putting simulated responders nearer the top of the first five results.',
+    precision_at_k:'Measures the share of the first five candidates who replied.',
+    recall_at_k:'Measures the share of known responders retrieved in the first five results.',
+    hit_at_k:'Measures how often at least one responder appears in the first five results.',
+    mrr:'Rewards finding the first responder earlier in the list.'
+  };
+
+  function renderRankingComparison(){
+    var metric=$('rankingMetric').value;
+    $('rankingExplanation').textContent=rankingMetrics[metric];
+    var methods=[['model','Predicted reply'],['availability','Availability first'],['nearest','Nearest first']];
+    $('rankingBars').replaceChildren(...methods.flatMap(function(method){
+      var value=model.ranking[method[0]][metric];
+      var label=document.createElement('dt');
+      var result=document.createElement('dd');
+      var track=document.createElement('span');
+      var fill=document.createElement('span');
+      var score=document.createElement('strong');
+      label.textContent=method[1];
+      track.className='ranking-track';
+      track.setAttribute('aria-hidden','true');
+      fill.style.width=percent(value);
+      track.append(fill);
+      score.textContent=value.toFixed(3);
+      result.append(track,score);
+      return [label,result];
+    }));
+  }
+
   if(model){
     var numPairs=Object.values(model.pairs_by_split).reduce(function(total,count){return total+count},0);
     $('evaluationContext').textContent=numPairs.toLocaleString('en-IN')+
@@ -100,6 +224,14 @@
     $('testLoss').textContent=model.test[model.model].log_loss.toFixed(3);
     $('rankingNdcg').textContent=model.ranking.model.ndcg_at_k.toFixed(3);
     $('nearestNdcg').textContent=model.ranking.nearest.ndcg_at_k.toFixed(3)+' for nearest first';
+    $('rankingMetric').addEventListener('change',renderRankingComparison);
+    renderRankingComparison();
+    [['train','Training'],['validation','Validation'],['test','Test']].forEach(function(cohort){
+      var label=document.createElement('dt'), count=document.createElement('dd');
+      label.textContent=cohort[1];
+      count.textContent=model.pairs_by_split[cohort[0]].toLocaleString('en-IN')+' pairs';
+      $('cohortCounts').append(label,count);
+    });
     var names={
       logistic_regression:'Logistic regression', random_forest:'Random forest',
       hist_gradient_boosting:'Histogram gradient boosting', constant_prior:'Constant prior'
@@ -119,25 +251,32 @@
     });
   }else{
     $('evaluationContext').textContent='The synthetic model snapshot is unavailable.';
+    $('rankingComparison').hidden=true;
     $('labInputs').querySelectorAll('input,button').forEach(function(control){control.disabled=true});
   }
 
   function normalize(s){return s.trim().toLowerCase().replace(/\s+/g,' ')}
+  function supportsRequest(request){
+    return request.component==='Whole blood'&&normalize(request.area)==='vijay nagar, indore';
+  }
+
+  function matchingDonors(request){
+    return supportsRequest(request)?samples.filter(function(donor){return donor.group===request.group}):[];
+  }
+
   function renderResults(){
-    var supported=draft.component==='Whole blood'&&normalize(draft.area)==='vijay nagar, indore';
-    var matched=0,visible=0;
+    var matched=matchingDonors(draft);
+    var visible=0;
     samples.forEach(function(s){
-      var matches=supported&&s.group===draft.group;
-      if(matches)matched++;
-      var show=matches&&(selectedFilter==='all'||selectedFilter==='available'&&s.available||selectedFilter==='nearby'&&s.distance<=5);
+      var show=matched.includes(s)&&(selectedFilter==='all'||selectedFilter==='available'&&s.available||selectedFilter==='nearby'&&s.distance<=5);
       s.card.hidden=!show;if(show)visible++;
     });
     $('resultsTitle').textContent=visible+' '+(visible===1?'match':'matches');
     $('resultsContext').textContent=draft.hospital+' · '+draft.group+' · '+draft.component+' · '+draft.units;
     empty.hidden=visible!==0;
-    if(!supported){
+    if(!supportsRequest(draft)){
       empty.textContent='Records are available for whole-blood requests in Vijay Nagar, Indore. Edit the request to change the component or area.';
-    }else if(!matched){
+    }else if(!matched.length){
       empty.textContent='No fictional donor records share this blood group. You can edit the request to review another group.';
     }else{
       empty.textContent='No donors match this filter. Select All matches to see the full shortlist.';
@@ -223,8 +362,9 @@
     if(id==='response')renderResponse();
     if(id==='home')$('historyShortlist').hidden=!draft;
     if(id==='lab'){
-      $('labBack').dataset.screen=draft?'results':'create';
-      $('labBack').textContent=draft?'Back to shortlist':'Back to request';
+      var target=availableScreen(technicalReturn);
+      $('labBack').dataset.screen=target;
+      $('labBack').textContent=target==='results'?'Back to shortlist':'Back to request';
     }
     window.scrollTo({top:0,behavior:'auto'});
     if(focus){var h=$(id).querySelector('h1,h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
@@ -253,9 +393,17 @@
   window.addEventListener('popstate',fromLocation);window.addEventListener('hashchange',fromLocation);
   function setChoice(selector,chosen){all(selector).forEach(function(b){var on=b===chosen;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})}
   ['.role','.urgent'].forEach(function(sel){var active=document.querySelector(sel+'.active');if(active)setChoice(sel,active)});
-  all('.nav-btn,.bottom-btn').forEach(function(b){b.setAttribute('aria-label',b.textContent.trim())});
+  all('.nav-btn,.bottom-btn').forEach(function(b){if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim())});
   document.addEventListener('click',function(e){
-    var nav=e.target.closest('[data-screen]');if(nav){navigate(nav.dataset.screen);return}
+    var nav=e.target.closest('[data-screen]');
+    if(nav){
+      if(nav.dataset.screen==='lab'){
+        technicalReturn=$('results').classList.contains('active')?'results':'create';
+        if(nav.dataset.topic)selectTopic(nav.dataset.topic);
+      }
+      navigate(nav.dataset.screen);
+      return;
+    }
     var role=e.target.closest('.role');if(role){setChoice('.role',role);return}
     var urgent=e.target.closest('.urgent');if(urgent){setChoice('.urgent',urgent);return}
     var filter=e.target.closest('[data-filter]');if(filter){selectedFilter=filter.dataset.filter;renderResults();return}

@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/app.css?v=request-flow">
   <link rel="stylesheet" href="assets/showcase.css?v=request-flow">
+  <link rel="stylesheet" href="assets/technical.css">
 </head>
 <body>
 <div class="app">
@@ -22,6 +23,7 @@
       <button class="nav-btn" data-screen="home"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></span><span>Request history</span></button>
       <button class="nav-btn" data-screen="profile"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 8.5c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10a4.5 4.5 0 0 1 8.8-1.4 4.5 4.5 0 0 1 8.8 1.4Z"/></svg></span><span>Donor profile</span></button>
       <button class="nav-btn" data-screen="admin"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Admin</span></button>
+      <button class="nav-btn" data-screen="lab" data-topic="workflow"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span><span>Technical details</span></button>
     </nav>
   </aside>
   <main class="main">
@@ -90,7 +92,7 @@
           <div><h1 class="section-title">Donor shortlist</h1><p class="section-copy" id="resultsContext"></p></div>
           <div class="lab-actions">
             <button class="btn btn-secondary" data-screen="create">Edit request</button>
-            <button class="btn btn-secondary" data-screen="lab">See the model</button>
+            <button class="btn btn-secondary" data-screen="lab" data-topic="model">See the model</button>
           </div>
         </div>
         <div class="results-layout">
@@ -149,13 +151,59 @@
       </section>
 
       <section class="screen" id="lab">
-        <div class="header-row">
-          <div><h1 class="section-title">Model lab</h1><p class="section-copy">Change a fictional donor’s inputs and watch the logistic regression model recalculate their chance of replying within 24 hours.</p></div>
-          <div class="lab-actions">
-            <button class="btn btn-secondary" id="labBack" data-screen="create">Back to request</button>
-            <a class="btn btn-secondary" href="https://github.com/sudo-Mystic/bloodlink-ai/tree/main/notebooks">View notebooks</a>
-          </div>
+        <div class="header-row technical-header">
+          <div><h1 class="section-title">Technical details</h1><p class="section-copy">Explore how BloodLink AI goes from a blood request to a ranked shortlist, and how we tested the model behind it.</p></div>
+          <button class="btn btn-secondary" id="labBack" data-screen="create">Back to request</button>
         </div>
+        <div class="technical-tabs" role="tablist" aria-label="Technical topics">
+          <button id="topic-workflow" type="button" role="tab" aria-controls="panel-workflow" aria-selected="true" data-topic-tab="workflow">Workflow</button>
+          <button id="topic-model" type="button" role="tab" aria-controls="panel-model" aria-selected="false" tabindex="-1" data-topic-tab="model">Model lab</button>
+          <button id="topic-evaluation" type="button" role="tab" aria-controls="panel-evaluation" aria-selected="false" tabindex="-1" data-topic-tab="evaluation">Evaluation</button>
+          <button id="topic-architecture" type="button" role="tab" aria-controls="panel-architecture" aria-selected="false" tabindex="-1" data-topic-tab="architecture">Architecture</button>
+        </div>
+
+        <section id="panel-workflow" class="technical-panel" role="tabpanel" aria-labelledby="topic-workflow" tabindex="0">
+          <div class="technical-purpose">
+            <div>
+              <h2>Why BloodLink AI?</h2>
+              <p>A requester who shares a blood request across calls and group chats has to keep track of who matches, whom to follow up with and who has replied. BloodLink AI puts that work in one place.</p>
+            </div>
+            <div>
+              <h3>Why use a model?</h3>
+              <p>Distance alone can miss a donor who is more likely to reply. The ranker combines distance with availability, reply history and recent activity to decide who to show first.</p>
+            </div>
+          </div>
+          <section class="technical-card workflow-card">
+            <div class="technical-heading"><h2>Walk through a request</h2><p>Change the inputs, then select a stage to see what the app does with them.</p></div>
+            <div class="workflow-inputs">
+              <div class="field"><label for="pipelineGroup">Blood group</label><select class="select" id="pipelineGroup"><option>B+</option><option>O+</option><option>AB−</option></select></div>
+              <div class="field"><label for="pipelineComponent">Component</label><select class="select" id="pipelineComponent"><option>Whole blood</option><option>Platelets</option></select></div>
+              <div class="workflow-area"><span>Area</span><strong>Vijay Nagar, Indore</strong></div>
+            </div>
+            <div class="workflow-stages" role="group" aria-label="Request stage">
+              <button type="button" data-pipeline-step="request" aria-pressed="true">1. Request</button>
+              <button type="button" data-pipeline-step="filter" aria-pressed="false">2. Filter</button>
+              <button type="button" data-pipeline-step="rank" aria-pressed="false">3. Rank</button>
+              <button type="button" data-pipeline-step="record" aria-pressed="false">4. Record</button>
+            </div>
+            <div class="workflow-output">
+              <h3 id="pipelineHeading">Capture request details</h3>
+              <p id="pipelineExplanation"></p>
+              <p id="pipelineSummary" role="status"></p>
+              <div class="workflow-control" id="pipelineOrderControl" hidden>
+                <label for="pipelineOrder">Sort by</label><select class="select" id="pipelineOrder"><option value="model">Predicted reply</option><option value="nearest">Nearest first</option></select>
+              </div>
+              <ol class="workflow-donors" id="pipelineDonors" hidden></ol>
+              <div class="workflow-control" id="pipelineStatusControl" hidden>
+                <label for="pipelineDonor">Donor</label><select class="select" id="pipelineDonor"></select>
+                <label for="pipelineStatus">Response</label><select class="select" id="pipelineStatus"><option>Awaiting reply</option><option>Accepted</option><option>Declined</option></select>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section id="panel-model" class="technical-panel" role="tabpanel" aria-labelledby="topic-model" tabindex="0" hidden>
+          <div class="technical-heading"><h2>Model lab</h2><p>Change a donor’s inputs and see how a fitted logistic regression updates their simulated chance of replying within 24 hours.</p></div>
         <div class="lab-grid">
           <form class="lab-controls" id="labInputs">
             <div class="lab-title"><h2>Fictional donor</h2><button class="text-action" type="reset">Reset inputs</button></div>
@@ -185,16 +233,59 @@
             </div>
           </div>
         </div>
-        <section class="evaluation">
-          <div class="evaluation-intro"><h2>Experiment results</h2><p id="evaluationContext"></p></div>
-          <div class="evaluation-metrics">
-            <div><span>Held-out ROC-AUC</span><strong id="testAuc">—</strong><small>Higher is better</small></div>
-            <div><span>Held-out log loss</span><strong id="testLoss">—</strong><small>Lower is better</small></div>
-            <div><span>Ranking NDCG@5</span><strong id="rankingNdcg">—</strong><small id="nearestNdcg"></small></div>
+          <details class="technical-disclosure">
+            <summary>How the calculation works</summary>
+            <p>Multiply each feature by its fitted weight, add those contributions to the intercept, then apply the sigmoid function. Each contribution above is a change in log-odds, and the sigmoid maps the total to a probability between zero and one.</p>
+            <p class="model-formula"><code>p = 1 / (1 + exp(−z))</code>, where <code>z = intercept + Σ(weight × input)</code></p>
+          </details>
+        </section>
+
+        <section id="panel-evaluation" class="technical-panel" role="tabpanel" aria-labelledby="topic-evaluation" tabindex="0" hidden>
+          <div class="technical-heading"><h2>How well did ranking work?</h2><p id="evaluationContext"></p></div>
+          <div class="technical-card evaluation">
+            <div class="evaluation-metrics">
+              <div><span>Held-out ROC-AUC</span><strong id="testAuc">—</strong><small>How well the model separates replies from non-replies</small></div>
+              <div><span>Held-out log loss</span><strong id="testLoss">—</strong><small>Probability error, with larger penalties for confident mistakes</small></div>
+              <div><span>Ranking NDCG@5</span><strong id="rankingNdcg">—</strong><small id="nearestNdcg"></small></div>
+            </div>
+            <div class="ranking-comparison" id="rankingComparison">
+              <h3>Compare ranking methods</h3>
+              <div class="workflow-control"><label for="rankingMetric">Metric</label><select class="select" id="rankingMetric">
+                <option value="ndcg_at_k">NDCG@5</option><option value="precision_at_k">Precision@5</option><option value="recall_at_k">Recall@5</option><option value="hit_at_k">Hit rate@5</option><option value="mrr">Mean reciprocal rank</option>
+              </select></div>
+              <p id="rankingExplanation"></p>
+              <dl class="ranking-bars" id="rankingBars"></dl>
+              <p class="technical-footnote">Higher is better. These results measure performance on the synthetic test cohort.</p>
+            </div>
+            <details><summary>See how the model was selected</summary>
+              <p>We compared three classifiers and a constant baseline. Logistic regression had the lowest validation log loss. We then evaluated it on a test cohort that had been held out until the final run.</p>
+              <table class="model-table"><thead><tr><th scope="col">Model</th><th scope="col">Log loss ↓</th><th scope="col">ROC-AUC ↑</th></tr></thead><tbody id="modelComparison"></tbody></table>
+            </details>
           </div>
-          <details><summary>Compare validation models</summary>
-            <p>Validation log loss selected the model. The test cohort was held out until final evaluation.</p>
-            <table class="model-table"><thead><tr><th scope="col">Model</th><th scope="col">Log loss</th><th scope="col">ROC-AUC</th></tr></thead><tbody id="modelComparison"></tbody></table>
+        </section>
+
+        <section id="panel-architecture" class="technical-panel" role="tabpanel" aria-labelledby="topic-architecture" tabindex="0" hidden>
+          <div class="technical-heading"><h2>From notebooks to browser</h2><p>Training runs offline in Python. GitHub Pages serves the interface and the fitted coefficients used for prediction.</p></div>
+          <div class="technical-architecture">
+            <section class="technical-card">
+              <h3>Offline training</h3>
+              <ol><li>Generate fictional donor–request pairs and 24-hour reply outcomes in Jupyter.</li><li>Train on one cohort and select a model using an independent validation cohort.</li><li>Evaluate on held-out requests, then export the fitted weights and intercept.</li></ol>
+              <a href="https://github.com/sudo-Mystic/bloodlink-ai/tree/main/notebooks">View the notebooks</a>
+            </section>
+            <section class="technical-card">
+              <h3>Browser runtime</h3>
+              <ol><li>Filter records by blood group label and covered area and component.</li><li>Apply the exported coefficients to each candidate and sort by predicted reply.</li><li>Keep request and response updates in memory for the current session.</li></ol>
+              <a href="https://github.com/sudo-Mystic/bloodlink-ai/blob/main/docs/ARCHITECTURE.md">View the architecture notes</a>
+            </section>
+          </div>
+          <details class="technical-disclosure">
+            <summary>How did we prevent data leakage?</summary>
+            <p>Training, validation and test each have independent donor and request pools. We generate reply history separately from the future reply label, then use validation results to choose the model.</p>
+            <dl class="cohort-counts" id="cohortCounts"></dl>
+          </details>
+          <details class="technical-disclosure">
+            <summary>What would a real deployment require?</summary>
+            <p>A verified, consent-based donor registry, secure storage and communications, a hospital-approved screening process, and evaluation on independent real-world data. Hospitals determine compatibility and eligibility.</p>
           </details>
         </section>
       </section>
@@ -212,9 +303,9 @@
     </div>
   </main>
 </div>
-<nav class="bottom-nav" aria-label="Mobile navigation"><button class="bottom-btn active" data-screen="create"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span>Request</button><button class="bottom-btn" data-screen="home"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></span>History</button><button class="bottom-btn" data-screen="profile"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 8.5c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10a4.5 4.5 0 0 1 8.8-1.4 4.5 4.5 0 0 1 8.8 1.4Z"/></svg></span>Profile</button><button class="bottom-btn" data-screen="admin"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Admin</button></nav>
+<nav class="bottom-nav" aria-label="Mobile navigation"><button class="bottom-btn active" data-screen="create"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span>Request</button><button class="bottom-btn" data-screen="home"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></span>History</button><button class="bottom-btn" data-screen="profile"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 8.5c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10a4.5 4.5 0 0 1 8.8-1.4 4.5 4.5 0 0 1 8.8 1.4Z"/></svg></span>Profile</button><button class="bottom-btn" data-screen="admin"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Admin</button><button class="bottom-btn" aria-label="Technical details" data-screen="lab" data-topic="workflow"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span>Technical</button></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/model-snapshot.js"></script>
-<script src="assets/app.js?v=request-flow"></script>
+<script src="assets/app.js?v=technical-details"></script>
 </body>
 </html>
